@@ -1,0 +1,40 @@
+<mat-toolbar color="primary" class="toolbar">
+</mat-toolbar>
+
+<main class="todo-wrapper">
+  <form class="add-task" (ngSubmit)="addTask(todoText.value)">
+    <div class="input-group">
+      <mat-form-field appearance="outline" class="task-input">
+        <mat-label>Jauns uzdevums</mat-label>
+        <input matInput type="text" #todoText placeholder="Add Todo" />
+      </mat-form-field>
+
+      <button mat-raised-button color="accent" type="submit">
+  <mat-icon>add</mat-icon>
+  Pievienot
+</button>
+    </div>
+  </form>
+
+  <section class="task-list">
+    <mat-card *ngFor="let todoItem of (todoList$ | async)"
+              class="task-card"
+              [ngClass]="{ 'completed': todoItem.completed }">
+      <mat-card-content>
+        <mat-checkbox
+          [checked]="todoItem.completed"
+          (change)="toggleCompleted(todoItem.id)">
+          <span [ngClass]="{ 'completed-text': todoItem.completed }">
+            {{ todoItem.task }}
+          </span>
+        </mat-checkbox>
+      </mat-card-content>
+      <mat-card-actions align="end">
+        <button mat-stroked-button color="warn" (click)="deleteTask(todoItem.id)">
+          <mat-icon>delete</mat-icon>
+          Dzēst
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </section>
+</main>
