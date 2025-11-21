@@ -1,66 +1,58 @@
 import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject } from 'rxjs';
+
 
 export interface TodoItem {
   id: number;
-  task: string;
-  completed: boolean;
+  title: string;
+  isDone: boolean;
 }
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class TodoService {
-  private todoListSubject = new BehaviorSubject<TodoItem[]>(this.loadFromStorageSafe());
+  private apiUrl = 'http://localhost:5290/api/todoitems';
+  private todoListSubject = new BehaviorSubject<TodoItem[]>([]);
   public todoList$ = this.todoListSubject.asObservable();
 
-  addTask(task: string): void {
-    const trimmed = task?.trim();
+  constructor(private http: HttpClient) {
+    this.loadFromBackend();
+  }
+
+  private loadFromBackend(): void {
+    this.http.get<TodoItem[]>(this.apiUrl).subscribe({
+      next: (data) => this.todoListSubject.next(data),
+      error: (err) => console.error('Failed to load todos', err)
+    });
+  }
+
+  addTask(title: string): void {
+    const trimmed = title?.trim();
     if (!trimmed) return;
-    const newItem: TodoItem = {
-      id: Date.now(),
-      task: trimmed,
-      completed: false
-    };
-    this.updateList([...this.todoListSubject.value, newItem]);
+
+    const newItem: Partial<TodoItem> = { title: trimmed, isDone: false };
+    this.http.post<TodoItem>(this.apiUrl, newItem).subscribe({
+      next: () => this.loadFromBackend(),
+      error: (err) => console.error('Failed to add todo', err)
+    });
   }
 
   deleteTask(id: number): void {
-    this.updateList(this.todoListSubject.value.filter(item => item.id !== id));
+    this.http.delete(`${this.apiUrl}/${id}`).subscribe({
+      next: () => this.loadFromBackend(),
+      error: (err) => console.error('Failed to delete todo', err)
+    });
   }
 
   toggleCompleted(id: number): void {
-    this.updateList(this.todoListSubject.value.map(item =>
-      item.id === id ? { ...item, completed: !item.completed } : item
-    ));
-  }
+    const item = this.todoListSubject.value.find(t => t.id === id);
+    if (!item) return;
 
-  private updateList(list: TodoItem[]): void {
-    this.todoListSubject.next(list);
-    this.saveToStorageSafe(list);
-  }
+    const updated: TodoItem = { ...item, isDone: !item.isDone };
 
-  private loadFromStorageSafe(): TodoItem[] {
-    try {
-      if (typeof window === 'undefined' || !('localStorage' in window)) {
-        return [];
-      }
-      const raw = window.localStorage.getItem('todoList');
-      return raw ? JSON.parse(raw) : [];
-    } catch (e) {
-      console.error('Failed to load todo list from localStorage:', e);
-      return [];
-    }
-  }
-
-  private saveToStorageSafe(list: TodoItem[]): void {
-    try {
-      if (typeof window === 'undefined' || !('localStorage' in window)) {
-        return;
-      }
-      window.localStorage.setItem('todoList', JSON.stringify(list));
-    } catch (e) {
-      console.error('Failed to save todo list to localStorage:', e);
-    }
+    this.http.put<TodoItem>(`${this.apiUrl}/${id}`, updated).subscribe({
+      next: () => this.loadFromBackend(),
+      error: (err) => console.error('Failed to update todo', err)
+    });
   }
 }

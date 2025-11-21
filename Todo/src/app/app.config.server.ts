@@ -1,11 +1,15 @@
-import { mergeApplicationConfig, ApplicationConfig } from '@angular/core';
+import { ApplicationConfig, mergeApplicationConfig } from '@angular/core';
 import { provideServerRendering } from '@angular/platform-server';
+import { provideHttpClient, withInterceptorsFromDi, withFetch } from '@angular/common/http';
+
 import { appConfig } from './app.config';
 
-const serverConfig: ApplicationConfig = {
+export const config: ApplicationConfig = mergeApplicationConfig(appConfig, {
   providers: [
-    provideServerRendering()
+    provideServerRendering(),
+    provideHttpClient(
+      withInterceptorsFromDi(),
+      withFetch() 
+    )
   ]
-};
-
-export const config = mergeApplicationConfig(appConfig, serverConfig);
+});
