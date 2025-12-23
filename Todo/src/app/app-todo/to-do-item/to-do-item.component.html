@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<mat-card class="task-card">
+  <div class="card-content">
+    <div class="left">
+      <mat-checkbox [checked]="task.isDone" (change)="onToggle()">
+        <span [class.completed-text]="task.isDone">{{ task.title }}</span>
+      </mat-checkbox>
+    </div>
+
+    <div class="right actions">
+      <button mat-stroked-button color="warn" class="delete-btn" (click)="onDelete()" aria-label="Dzēst">
+        <mat-icon class="delete-icon">delete</mat-icon>
+        <span class="btn-text">Dzēst</span>
+      </button>
+    </div>
+  </div>
+</mat-card>

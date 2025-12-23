@@ -1,35 +1,18 @@
-<main class="todo-wrapper">
-  <form class="add-task" (ngSubmit)="addTask(todoText.value)">
-    <mat-form-field appearance="outline" class="task-input">
-      <mat-label>Jauns uzdevums</mat-label>
-      <input matInput type="text" #todoText placeholder="Add Todo" />
-    </mat-form-field>
+<!DOCTYPE html>
+<header class="toolbar">{{ title }}</header>
 
-    <button mat-raised-button color="accent" type="submit">
-      <mat-icon>+</mat-icon>
-      Pievienot
-    </button>
-  </form>
-
-  <section class="task-list">
-    <mat-card *ngFor="let todoItem of (todoList$ | async)"
-              class="task-card"
-              [ngClass]="{ 'completed': todoItem.isDone }">
-      <mat-card-content>
-        <mat-checkbox
-          [checked]="todoItem.isDone"
-          (change)="toggleCompleted(todoItem.id)">
-          <span [ngClass]="{ 'completed-text': todoItem.isDone }">
-            {{ todoItem.title }}
-          </span>
-        </mat-checkbox>
-      </mat-card-content>
-      <mat-card-actions align="end">
-        <button mat-stroked-button color="warn" (click)="deleteTask(todoItem.id)">
-          <mat-icon>-</mat-icon>
-          Dzēst
-        </button>
-      </mat-card-actions>
+<main>
+  <div class="container">
+    <mat-card class="app-card">
+      <app-add-task (add)="addTask($event)"></app-add-task>
     </mat-card>
-  </section>
+
+    <section class="task-list">
+      <app-task-list
+        [tasks]="todoList()"
+        (delete)="deleteTask($event)"
+        (toggle)="toggleCompleted($event)">
+      </app-task-list>
+    </section>
+  </div>
 </main>

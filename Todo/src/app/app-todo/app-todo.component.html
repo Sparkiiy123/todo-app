@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<div class="container u-container">
+  <app-add-task (add)="addTask($event)"></app-add-task>
+
+
+  <app-task-list
+    [tasks]="todos()"
+    (delete)="deleteTask($event)"
+    (toggle)="toggleCompleted($event)">
+  </app-task-list>
+</div>

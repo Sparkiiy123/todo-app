@@ -1,7 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject } from 'rxjs';
-
 
 export interface TodoItem {
   id: number;
@@ -12,47 +10,62 @@ export interface TodoItem {
 @Injectable({ providedIn: 'root' })
 export class TodoService {
   private apiUrl = 'http://localhost:5290/api/todoitems';
-  private todoListSubject = new BehaviorSubject<TodoItem[]>([]);
-  public todoList$ = this.todoListSubject.asObservable();
+
+  // Signal
+  todoList = signal<TodoItem[]>([]);
+  loading = signal(false);
 
   constructor(private http: HttpClient) {
-    this.loadFromBackend();
+    this.load();
   }
 
-  private loadFromBackend(): void {
+  load(): void {
+    this.loading.set(true);
     this.http.get<TodoItem[]>(this.apiUrl).subscribe({
-      next: (data) => this.todoListSubject.next(data),
-      error: (err) => console.error('Failed to load todos', err)
+      next: (data) => {
+        this.todoList.set(data ?? []);
+        this.loading.set(false);
+      },
+      error: (err) => {
+        console.error('Load error', err);
+        this.todoList.set([]);
+        this.loading.set(false);
+      }
     });
   }
 
   addTask(title: string): void {
     const trimmed = title?.trim();
     if (!trimmed) return;
+    const payload = { title: trimmed, isDone: false };
+    this.http.post<TodoItem>(this.apiUrl, payload).subscribe({
+      next: (created) => {
 
-    const newItem: Partial<TodoItem> = { title: trimmed, isDone: false };
-    this.http.post<TodoItem>(this.apiUrl, newItem).subscribe({
-      next: () => this.loadFromBackend(),
-      error: (err) => console.error('Failed to add todo', err)
+        this.load();
+      },
+      error: (err) => console.error('Add error', err)
     });
   }
 
   deleteTask(id: number): void {
     this.http.delete(`${this.apiUrl}/${id}`).subscribe({
-      next: () => this.loadFromBackend(),
-      error: (err) => console.error('Failed to delete todo', err)
+      next: () => {
+
+        this.todoList.update(list => list.filter(t => t.id !== id));
+      },
+      error: (err) => console.error('Delete error', err)
     });
   }
 
   toggleCompleted(id: number): void {
-    const item = this.todoListSubject.value.find(t => t.id === id);
+    const item = this.todoList().find(t => t.id === id);
     if (!item) return;
-
-    const updated: TodoItem = { ...item, isDone: !item.isDone };
-
+    const updated = { ...item, isDone: !item.isDone };
     this.http.put<TodoItem>(`${this.apiUrl}/${id}`, updated).subscribe({
-      next: () => this.loadFromBackend(),
-      error: (err) => console.error('Failed to update todo', err)
+      next: () => {
+        this.todoList.update(list => list.map(t => t.id === id ? updated : t));
+      },
+      error: (err) => console.error('Toggle error', err)
     });
   }
 }

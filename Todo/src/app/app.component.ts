@@ -1,56 +1,25 @@
-import { Component, ElementRef, ViewChild, inject } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { AsyncPipe, NgClass, NgFor } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { Component, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { TodoService } from './todo.service';
+import { AddTaskComponent } from './app-todo/app-add-task/app-add-task.component';
+import { TaskListComponent } from './app-todo/app-task-list/app-task-list.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
+  imports: [CommonModule, MatToolbarModule, MatCardModule, AddTaskComponent, TaskListComponent],
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.css'],
-  imports: [
-    NgFor,
-    NgClass,
-    AsyncPipe,
-    FormsModule,
-    MatButtonModule,
-    MatIconModule,
-    MatCheckboxModule,
-    MatSlideToggleModule,
-    MatToolbarModule,
-    MatCardModule,
-    MatFormFieldModule,
-    MatInputModule
-  ]
+  styleUrls: ['./app.component.css']
 })
 export class AppComponent {
   title = 'Todo app';
-  @ViewChild('todoText', { static: true }) todoInputRef!: ElementRef<HTMLInputElement>;
-
   private todoService = inject(TodoService);
-  todoList$ = this.todoService.todoList$;
+  todoList = this.todoService.todoList;
+  loading = this.todoService.loading;
 
-  addTask(text: string): void {
-    this.todoService.addTask(text);
-    try {
-      this.todoInputRef.nativeElement.value = '';
-    } catch {}
-  }
-
-  deleteTask(id: number): void {
-    this.todoService.deleteTask(id);
-  }
-
-  toggleCompleted(id: number): void {
-    this.todoService.toggleCompleted(id);
-  }
+  addTask(text: string) { this.todoService.addTask(text); }
+  deleteTask(id: number) { this.todoService.deleteTask(id); }
+  toggleCompleted(id: number) { this.todoService.toggleCompleted(id); }
 }

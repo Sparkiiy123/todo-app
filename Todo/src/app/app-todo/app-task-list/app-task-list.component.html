@@ -1,0 +1,12 @@
+<div *ngIf="tasks.length; else empty">
+  <app-to-do-item
+    *ngFor="let task of tasks"
+    [task]="task"
+    (delete)="delete.emit($event)"
+    (toggle)="toggle.emit($event)">
+  </app-to-do-item>
+</div>
+
+<ng-template #empty>
+  <p class="empty-state">Nav uzdevumu</p>
+</ng-template>

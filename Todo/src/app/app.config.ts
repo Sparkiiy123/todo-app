@@ -15,7 +15,7 @@ export const appConfig: ApplicationConfig = {
     // Šeit reģistrējam HttpClient
     provideHttpClient(
       withInterceptorsFromDi(),
-      withFetch() // ja vēlies izmantot Fetch API
+      withFetch() 
     )
   ]
 };
